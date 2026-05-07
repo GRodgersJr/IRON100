@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON 100 — Push-Up Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --accent: #e8401c;
+    --accent2: #f5a623;
+    --accent3: #3ecf8e;
+    --text: #f0ede8;
+    --muted: #888;
+    --dim: #444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(14,14,14,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.5rem; letter-spacing: 3px; }
+  .logo span { color: var(--accent); }
+  .nav-tabs { display: flex; gap: 0; }
+  .nav-tab {
+    background: none; border: none; color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+    font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
+    padding: 0.5rem 1.2rem; cursor: pointer; transition: color 0.2s;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .nav-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .nav-tab:hover { color: var(--text); }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    padding: 3rem 2rem 2rem;
+    max-width: 900px; margin: 0 auto;
+  }
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem; letter-spacing: 4px; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 0.75rem;
+  }
+  .hero h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 0.9; letter-spacing: -1px; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero-sub {
+    color: var(--muted); font-size: 1rem; max-width: 480px;
+    line-height: 1.6; margin-bottom: 2rem;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+    margin-bottom: 2.5rem;
+  }
+  .stat-cell {
+    background: var(--card); padding: 1.2rem 1.5rem;
+  }
+  .stat-label { font-size: 0.7rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .stat-value { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 2rem; }
+  .stat-value.accent { color: var(--accent); }
+  .stat-value.green { color: var(--accent3); }
+  .stat-value.amber { color: var(--accent2); }
+
+  /* TODAY CARD */
+  .today-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .today-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--accent);
+  }
+  .today-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .today-day-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 3px; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 0.3rem;
+  }
+  .today-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 1.6rem; letter-spacing: 1px;
+  }
+  .today-badge {
+    background: var(--accent); color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 0.75rem; letter-spacing: 2px;
+    padding: 0.3rem 0.8rem; border-radius: 4px; text-transform: uppercase;
+  }
+  .today-badge.rest { background: var(--dim); }
+  .today-badge.done { background: var(--accent3); }
+
+  /* SETS */
+  .sets-container { display: flex; flex-direction: column; gap: 0.75rem; }
+  .set-row {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+  .set-row:hover { border-color: var(--accent); }
+  .set-row.completed {
+    background: rgba(62,207,142,0.06);
+    border-color: rgba(62,207,142,0.3);
+  }
+  .set-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 1.5rem; color: var(--dim);
+    min-width: 2rem; text-align: center;
+  }
+  .set-row.completed .set-number { color: var(--accent3); }
+  .set-info { flex: 1; }
+  .set-reps {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600; font-size: 1.1rem;
+  }
+  .set-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.1rem; }
+  .set-check {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--dim);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .set-row.completed .set-check {
+    background: var(--accent3); border-color: var(--accent3);
+  }
+  .set-check svg { opacity: 0; transition: opacity 0.2s; }
+  .set-row.completed .set-check svg { opacity: 1; }
+
+  .rest-day-block {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 2rem; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--muted);
+  }
+  .rest-icon { font-size: 2.5rem; }
+  .rest-text h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 1.2rem; color: var(--text); margin-bottom: 0.25rem;
+  }
+  .rest-text p { font-size: 0.85rem; line-height: 1.5; }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-top: 1.5rem; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.75rem; color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .progress-bar {
+    height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px; transition: width 0.5s ease;
+  }
+
+  /* WEEK SELECTOR */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 1rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .week-nav { display: flex; gap: 0.5rem; }
+  .week-btn {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer;
+    width: 30px; height: 30px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; transition: border-color 0.2s;
+  }
+  .week-btn:hover { border-color: var(--accent); }
+  .week-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* SCHEDULE GRID */
+  .schedule-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .sched-cell {
+    background: var(--card); padding: 1rem;
+    cursor: pointer; transition: background 0.15s;
+    position: relative;
+  }
+  .sched-cell:hover { background: #222; }
+  .sched-cell.active-day { background: #1f1810; }
+  .sched-cell.rest-cell { opacity: 0.5; cursor: default; }
+  .sched-cell.completed-day { background: rgba(62,207,142,0.05); }
+  .sched-day {
+    font-size: 0.65rem; letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 0.25rem;
+  }
+  .sched-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .sched-num.accent { color: var(--accent2); }
+  .sched-pills { display: flex; flex-wrap: wrap; gap: 3px; }
+  .sched-pill {
+    font-size: 0.65rem; padding: 2px 6px;
+    background: var(--border); border-radius: 3px; color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+  }
+  .sched-pill.done { background: rgba(62,207,142,0.2); color: var(--accent3); }
+  .sched-indicator {
+    position: absolute; top: 8px; right: 8px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .sched-cell.completed-day .sched-indicator { background: var(--accent3); }
+
+  /* PROGRAM PAGE */
+  .program-container { padding: 2rem; max-width: 900px; margin: 0 auto; }
+  .week-block { margin-bottom: 2rem; }
+  .week-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 1.8rem; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 1rem;
+    padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+  }
+  .week-title span { color: var(--accent); }
+  .day-row {
+    display: grid; grid-template-columns: 80px 1fr auto;
+    align-items: center; gap: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border); border-radius: 6px;
+    margin-bottom: 6px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .day-row:hover { border-color: #444; background: var(--card); }
+  .day-row.is-today { border-color: var(--accent); background: #1f1810; }
+  .day-row.is-done { border-color: rgba(62,207,142,0.3); background: rgba(62,207,142,0.04); }
+  .day-row.is-rest { opacity: 0.4; cursor: default; }
+  .day-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase;
+  }
+  .day-num strong { display: block; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+  .day-sets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rep-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    padding: 3px 10px; border-radius: 4px; color: var(--text);
+  }
+  .rep-badge.accent { background: rgba(232,64,28,0.1); border-color: rgba(232,64,28,0.3); color: var(--accent2); }
+  .day-total {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; color: var(--muted); text-align: right; min-width: 70px;
+  }
+  .day-total strong { display: block; font-size: 1.2rem; color: var(--text); }
+
+  /* ACHIEVEMENTS */
+  .achievements-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+  .achievement {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.2rem; text-align: center;
+    transition: border-color 0.2s;
+  }
+  .achievement.unlocked { border-color: var(--accent2); }
+  .ach-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .ach-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 0.25rem;
+  }
+  .ach-desc { font-size: 0.7rem; color: var(--muted); line-height: 1.4; }
+  .achievement:not(.unlocked) { opacity: 0.35; filter: grayscale(1); }
+
+  /* STREAK FLAME */
+  .streak-display {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem 1.5rem; margin-bottom: 1.5rem;
+  }
+  .streak-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 3rem; color: var(--accent2); line-height: 1;
+  }
+  .streak-label { font-size: 0.8rem; color: var(--muted); }
+  .streak-label strong { display: block; font-size: 1rem; color: var(--text); font-weight: 600; }
+
+  /* SETTINGS */
+  .settings-container { padding: 2rem; max-width: 600px; margin: 0 auto; }
+  .settings-section { margin-bottom: 2rem; }
+  .settings-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 3px; color: var(--muted); text-transform: uppercase;
+    margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+  }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 0; border-bottom: 1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-name { font-size: 0.9rem; font-weight: 500; }
+  .settings-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .danger-btn {
+    background: rgba(232,64,28,0.1); border: 1px solid rgba(232,64,28,0.3);
+    color: var(--accent); font-family: 'Barlow', sans-serif;
+    font-size: 0.85rem; font-weight: 600; padding: 0.5rem 1.2rem;
+    border-radius: 6px; cursor: pointer; transition: background 0.2s;
+  }
+  .danger-btn:hover { background: rgba(232,64,28,0.2); }
+
+  /* CONFETTI / COMPLETE */
+  .completion-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.85);
+    align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; padding: 2rem;
+  }
+  .completion-overlay.show { display: flex; }
+  .completion-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: clamp(3rem, 10vw, 6rem);
+    text-transform: uppercase; line-height: 0.9; margin-bottom: 1rem;
+  }
+  .completion-title em { color: var(--accent); font-style: normal; }
+  .completion-sub { color: var(--muted); margin-bottom: 2rem; }
+  .btn-primary {
+    background: var(--accent); color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 1rem; letter-spacing: 2px;
+    text-transform: uppercase; padding: 0.8rem 2rem;
+    border: none; border-radius: 6px; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* REST TIMER OVERLAY */
+  .timer-overlay {
+    display: none; position: fixed; inset: 0; z-index: 150;
+    background: rgba(0,0,0,0.92);
+    align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; padding: 2rem;
+  }
+  .timer-overlay.show { display: flex; }
+  .timer-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem; letter-spacing: 4px; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 0.5rem;
+  }
+  .timer-set-info {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem; color: var(--muted); margin-bottom: 1.5rem;
+    letter-spacing: 1px;
+  }
+  .timer-ring-wrap {
+    position: relative; width: 200px; height: 200px; margin-bottom: 1.5rem;
+  }
+  .timer-ring-wrap svg { transform: rotate(-90deg); }
+  .timer-ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+  .timer-ring-fill {
+    fill: none; stroke: var(--accent2); stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  }
+  .timer-ring-fill.urgent { stroke: var(--accent); }
+  .timer-countdown {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .timer-seconds {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 5rem; line-height: 1; color: var(--text);
+  }
+  .timer-unit {
+    font-size: 0.75rem; letter-spacing: 3px; color: var(--muted); text-transform: uppercase;
+  }
+  .timer-next-info {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--muted);
+    margin-bottom: 1.5rem; letter-spacing: 1px;
+  }
+  .timer-skip-btn {
+    background: none; border: 1px solid var(--dim);
+    color: var(--muted); font-family: 'Barlow', sans-serif;
+    font-size: 0.8rem; padding: 0.5rem 1.5rem;
+    border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .timer-skip-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  /* GO ALERT POPUP */
+  .go-alert {
+    display: none; position: fixed; inset: 0; z-index: 160;
+    background: rgba(0,0,0,0.9);
+    align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; padding: 2rem;
+  }
+  .go-alert.show { display: flex; }
+  .go-alert-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: clamp(4rem, 15vw, 8rem);
+    text-transform: uppercase; line-height: 0.85;
+    color: var(--accent); margin-bottom: 0.5rem;
+    animation: goFlash 0.4s ease-out;
+  }
+  .go-alert-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.2rem; letter-spacing: 3px; color: var(--text);
+    margin-bottom: 2rem; text-transform: uppercase;
+  }
+  @keyframes goFlash {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .go-btn {
+    background: var(--accent); color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 1.2rem; letter-spacing: 3px;
+    text-transform: uppercase; padding: 1rem 3rem;
+    border: none; border-radius: 8px; cursor: pointer;
+    transition: opacity 0.2s; animation: goFlash 0.5s 0.1s ease-out both;
+  }
+  .go-btn:hover { opacity: 0.85; }
+
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .schedule-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 3.5rem; }
+    .nav-tabs { gap: 0; }
+    .nav-tab { font-size: 0.7rem; padding: 0.5rem 0.6rem; letter-spacing: 1px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">IRON<span>100</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">Today</button>
+    <button class="nav-tab" onclick="showPage('program')">Program</button>
+    <button class="nav-tab" onclick="showPage('progress')">Progress</button>
+    <button class="nav-tab" onclick="showPage('settings')">Settings</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero" style="padding-bottom:0">
+    <div class="hero-eyebrow">The 100 Push-Up Challenge</div>
+    <h1>Zero to<br><em>Iron.</em></h1>
+    <p class="hero-sub">75 days. 3 sessions a week. From 10 reps to 100 straight. No excuses.</p>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <div class="section-header">
+      <span class="section-title">Week <span id="week-label">—</span></span>
+      <div class="week-nav">
+        <button class="week-btn" id="prev-week" onclick="shiftWeek(-1)">&#8592;</button>
+        <button class="week-btn" id="next-week" onclick="shiftWeek(1)">&#8594;</button>
+      </div>
+    </div>
+
+    <div class="schedule-grid" id="schedule-grid"></div>
+
+    <div id="today-section"></div>
+  </div>
+</div>
+
+<!-- PROGRAM PAGE -->
+<div id="page-program" class="page">
+  <div class="program-container">
+    <div class="section-header">
+      <span class="section-title">Full 75-Day Program</span>
+    </div>
+    <div id="full-program"></div>
+  </div>
+</div>
+
+<!-- PROGRESS PAGE -->
+<div id="page-progress" class="page">
+  <div class="program-container">
+    <div class="streak-display" id="streak-display"></div>
+    <div class="section-header" style="margin-bottom:1rem">
+      <span class="section-title">Achievements</span>
+    </div>
+    <div class="achievements-grid" id="achievements-grid"></div>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div id="page-settings" class="page">
+  <div class="settings-container">
+    <div class="settings-section">
+      <div class="settings-label">Program Info</div>
+      <div class="settings-row">
+        <div><div class="settings-name">Program length</div><div class="settings-sub">75 training days over ~11 weeks</div></div>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-name">Goal</div><div class="settings-sub">100 consecutive push-ups</div></div>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-name">Starting level</div><div class="settings-sub">10 rep max assumed</div></div>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-name">Training days per week</div><div class="settings-sub">3 days on, alternating rest</div></div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">Data</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-name">Reset all progress</div>
+          <div class="settings-sub">Start the program from Day 1</div>
+        </div>
+        <button class="danger-btn" onclick="resetProgress()">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY COMPLETE OVERLAY -->
+<div class="completion-overlay" id="completion-overlay">
+  <div style="font-size:4rem;margin-bottom:1rem">🔥</div>
+  <div class="completion-title">Day<br><em>Done!</em></div>
+  <div class="completion-sub" id="completion-msg">All sets completed. Recovery starts now.</div>
+  <button class="btn-primary" onclick="closeOverlay()">Hell Yeah</button>
+</div>
+
+<!-- REST TIMER OVERLAY -->
+<div class="timer-overlay" id="timer-overlay">
+  <div class="timer-label">Rest Period</div>
+  <div class="timer-set-info" id="timer-set-info">Set 1 complete</div>
+  <div class="timer-ring-wrap">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <circle class="timer-ring-bg" cx="100" cy="100" r="88"/>
+      <circle class="timer-ring-fill" id="timer-ring" cx="100" cy="100" r="88"
+        stroke-dasharray="553" stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-countdown">
+      <div class="timer-seconds" id="timer-seconds">90</div>
+      <div class="timer-unit">seconds</div>
+    </div>
+  </div>
+  <div class="timer-next-info" id="timer-next-info">Next: Set 2</div>
+  <button class="timer-skip-btn" onclick="skipTimer()">Skip Rest →</button>
+</div>
+
+<!-- GO ALERT -->
+<div class="go-alert" id="go-alert">
+  <div class="go-alert-title">GO!</div>
+  <div class="go-alert-sub" id="go-alert-sub">Set 2 — 12 push-ups</div>
+  <button class="go-btn" onclick="dismissGoAlert()">Let's Go</button>
+</div>
+
+<script>
+// ─── PROGRAM GENERATION ───────────────────────────────────────────────────────
+// 75 days = 11 weeks * 3 training days + rest days
+// Week pattern: T-R-T-R-T-R-R (train Mon/Wed/Fri, rest other days)
+// Progressive overload: each week's sets/reps calculated to build from 10 → 100
+
+function buildProgram() {
+  // 11 weeks of training data
+  const weeks = [
+    // [set1, set2, set3, set4, set5] — each training day in the week
+    // Week 1 — foundation (starting at ~10 reps)
+    { days: [[10,10,8],[10,12,10],[12,12,10]], rest: 'Active recovery: stretch & walk' },
+    // Week 2
+    { days: [[12,12,10,8],[12,12,12,10],[14,14,12,10]], rest: 'Active recovery: stretch & walk' },
+    // Week 3
+    { days: [[14,14,12,12],[15,15,14,12],[16,16,14,12]], rest: 'Light cardio or yoga' },
+    // Week 4 — deload slightly before push
+    { days: [[14,14,14,12],[16,16,14,14],[18,16,16,14,12]], rest: 'Rest & eat well' },
+    // Week 5
+    { days: [[18,18,16,14],[20,18,18,16],[22,20,18,16]], rest: 'Rest & eat well' },
+    // Week 6
+    { days: [[22,20,20,18],[24,22,20,18],[26,24,22,18]], rest: 'Light cardio OK' },
+    // Week 7
+    { days: [[26,24,22,20],[28,26,24,22],[30,28,26,22]], rest: 'Rest & hydrate' },
+    // Week 8
+    { days: [[30,28,26,24,20],[32,30,28,24,20],[34,30,28,26,20]], rest: 'Rest, foam roll' },
+    // Week 9
+    { days: [[35,32,30,28,22],[38,34,30,28,22],[40,36,30,28,22]], rest: 'Rest & fuel up' },
+    // Week 10
+    { days: [[40,36,32,28,22],[44,38,34,30,24],[48,40,36,30,24]], rest: 'Light stretch only' },
+    // Week 11 — peak week
+    { days: [[50,44,40,34,26],[55,48,42,36,26],[100]], rest: 'Rest completely' },
+  ];
+
+  const program = []; // flat array of {type:'train'|'rest', week, dayOfWeek, sets, restTip}
+  // Pattern per week: Mon=train, Tue=rest, Wed=train, Thu=rest, Fri=train, Sat=rest, Sun=rest
+  const weekPattern = ['train','rest','train','rest','train','rest','rest'];
+
+  weeks.forEach((weekData, wi) => {
+    let trainIdx = 0;
+    weekPattern.forEach((type, di) => {
+      if (type === 'train') {
+        program.push({
+          type: 'train',
+          week: wi + 1,
+          weekDay: di,
+          sets: weekData.days[trainIdx] || weekData.days[weekData.days.length - 1],
+          restTip: weekData.rest
+        });
+        trainIdx++;
+      } else {
+        program.push({
+          type: 'rest',
+          week: wi + 1,
+          weekDay: di,
+          restTip: weekData.rest
+        });
+      }
+    });
+  });
+  return program;
+}
+
+const PROGRAM = buildProgram();
+const TOTAL_DAYS = PROGRAM.length; // 77
+
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    const s = localStorage.getItem('iron100_v2');
+    return s ? JSON.parse(s) : { currentDay: 0, completedSets: {}, completedDays: {} };
+  } catch { return { currentDay: 0, completedSets: {}, completedDays: {} }; }
+}
+function saveState() { localStorage.setItem('iron100_v2', JSON.stringify(STATE)); }
+let STATE = loadState();
+
+let viewWeek = Math.floor(STATE.currentDay / 7);
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────────
+function getTodayData() { return PROGRAM[STATE.currentDay]; }
+function getTrainingDays() { return PROGRAM.filter(d => d.type === 'train'); }
+function getCompletedTrainDays() { return Object.keys(STATE.completedDays).filter(d => PROGRAM[d]?.type === 'train').length; }
+function getStreak() {
+  let streak = 0;
+  for (let i = STATE.currentDay - 1; i >= 0; i--) {
+    if (PROGRAM[i].type === 'train' && STATE.completedDays[i]) streak++;
+    else if (PROGRAM[i].type === 'train' && !STATE.completedDays[i]) break;
+  }
+  return streak;
+}
+function getTotalReps() {
+  let total = 0;
+  Object.keys(STATE.completedDays).forEach(d => {
+    const day = PROGRAM[d];
+    if (day?.type === 'train') day.sets.forEach(r => total += r);
+  });
+  return total;
+}
+function getWeekDays(weekIdx) {
+  const start = weekIdx * 7;
+  return PROGRAM.slice(start, start + 7).map((d, i) => ({ ...d, globalIdx: start + i }));
+}
+function isTodayDone() {
+  const d = STATE.currentDay;
+  if (PROGRAM[d].type === 'rest') return false;
+  return !!STATE.completedDays[d];
+}
+function isDayCompleted(idx) { return !!STATE.completedDays[idx]; }
+
+// ─── RENDER STATS ──────────────────────────────────────────────────────────────
+function renderStats() {
+  const completed = getCompletedTrainDays();
+  const trainTotal = getTrainingDays().length; // 33
+  const pct = Math.round((STATE.currentDay / TOTAL_DAYS) * 100);
+  const total = getTotalReps();
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-cell">
+      <div class="stat-label">Day</div>
+      <div class="stat-value accent">${STATE.currentDay + 1}<span style="font-size:1rem;color:var(--muted)">/${TOTAL_DAYS}</span></div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Sessions Done</div>
+      <div class="stat-value green">${completed}<span style="font-size:1rem;color:var(--muted)">/${trainTotal}</span></div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Total Reps</div>
+      <div class="stat-value amber">${total.toLocaleString()}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Complete</div>
+      <div class="stat-value" style="color:var(--text)">${pct}<span style="font-size:1rem;color:var(--muted)">%</span></div>
+    </div>
+  `;
+}
+
+// ─── RENDER WEEK GRID ──────────────────────────────────────────────────────────
+function renderWeekGrid() {
+  const maxWeek = Math.floor((TOTAL_DAYS - 1) / 7);
+  document.getElementById('week-label').textContent = viewWeek + 1;
+  document.getElementById('prev-week').disabled = viewWeek <= 0;
+  document.getElementById('next-week').disabled = viewWeek >= maxWeek;
+
+  const days = getWeekDays(viewWeek);
+  const html = days.map(d => {
+    const isToday = d.globalIdx === STATE.currentDay;
+    const isDone = isDayCompleted(d.globalIdx);
+    const isRest = d.type === 'rest';
+    let cls = 'sched-cell';
+    if (isToday) cls += ' active-day';
+    if (isDone) cls += ' completed-day';
+    if (isRest) cls += ' rest-cell';
+
+    let inner = '';
+    if (isRest) {
+      inner = `<div class="sched-day">Day ${d.globalIdx + 1}</div><div class="sched-num" style="color:var(--dim)">Rest</div>`;
+    } else {
+      const sets = d.sets || [];
+      const completedSets = STATE.completedSets[d.globalIdx] || [];
+      const pills = sets.map((r, i) => {
+        const done = completedSets.includes(i);
+        return `<span class="sched-pill${done ? ' done' : ''}">${r}</span>`;
+      }).join('');
+      const totalReps = sets.reduce((a,b) => a+b, 0);
+      inner = `
+        <div class="sched-day">Day ${d.globalIdx + 1}</div>
+        <div class="sched-num${isToday ? ' accent' : ''}">${totalReps}<span style="font-size:0.75rem;color:var(--muted)"> reps</span></div>
+        <div class="sched-pills">${pills}</div>
+        ${isToday ? '<div class="sched-indicator"></div>' : ''}
+        ${isDone ? '<div class="sched-indicator" style="background:var(--accent3)"></div>' : ''}
+      `;
+    }
+    return `<div class="${cls}" onclick="jumpToDay(${d.globalIdx})">${inner}</div>`;
+  }).join('');
+  document.getElementById('schedule-grid').innerHTML = html;
+}
+
+function shiftWeek(dir) {
+  const maxWeek = Math.floor((TOTAL_DAYS - 1) / 7);
+  viewWeek = Math.max(0, Math.min(maxWeek, viewWeek + dir));
+  renderWeekGrid();
+}
+
+function jumpToDay(idx) {
+  if (idx > STATE.currentDay) return; // can't jump to future
+  STATE.currentDay = idx;
+  saveState();
+  renderAll();
+}
+
+// ─── RENDER TODAY ──────────────────────────────────────────────────────────────
+function renderToday() {
+  const idx = STATE.currentDay;
+  const day = PROGRAM[idx];
+  const el = document.getElementById('today-section');
+
+  if (!day) { el.innerHTML = '<p style="color:var(--muted);padding:2rem 0">Program complete!</p>'; return; }
+
+  const isRest = day.type === 'rest';
+  const isDone = isDayCompleted(idx);
+  const completedSets = STATE.completedSets[idx] || [];
+
+  let badge = isRest ? '<span class="today-badge rest">Rest Day</span>' :
+              isDone ? '<span class="today-badge done">✓ Complete</span>' :
+                       '<span class="today-badge">Active</span>';
+
+  let content = '';
+  if (isRest) {
+    content = `
+      <div class="rest-day-block">
+        <div class="rest-icon">😴</div>
+        <div class="rest-text">
+          <h3>Recovery Day</h3>
+          <p>${day.restTip}<br>Muscles grow during rest — this is part of the program.</p>
+        </div>
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:1rem">
+        <button class="btn-primary" onclick="advanceDay()" style="font-size:0.85rem">Next Day →</button>
+      </div>
+    `;
+  } else {
+    const totalReps = day.sets.reduce((a, b) => a + b, 0);
+    const setsHtml = day.sets.map((reps, i) => {
+      const done = completedSets.includes(i);
+      return `
+        <div class="set-row${done ? ' completed' : ''}" onclick="toggleSet(${idx}, ${i})">
+          <div class="set-number">${i + 1}</div>
+          <div class="set-info">
+            <div class="set-reps">${reps} push-ups</div>
+            <div class="set-sub">${done ? 'Completed — rest 90-120s' : 'Tap when done — rest 90-120s after'}</div>
+          </div>
+          <div class="set-check">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 7l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const pctDone = Math.round((completedSets.length / day.sets.length) * 100);
+    content = `
+      <div class="sets-container">${setsHtml}</div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>${completedSets.length} / ${day.sets.length} sets</span>
+          <span style="color:var(--accent2)">${totalReps} total reps today</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pctDone}%"></div></div>
+      </div>
+    `;
+  }
+
+  const weekDay = '';
+  el.innerHTML = `
+    <div class="today-card">
+      <div class="today-header">
+        <div>
+          <div class="today-day-label">Day ${idx + 1} · Week ${day.week}</div>
+          <div class="today-title">${isRest ? 'Recovery' : `${day.sets.length} Sets · ${day.sets.reduce((a,b)=>a+b,0)} Reps`}</div>
+        </div>
+        ${badge}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+// ─── REST TIMER ────────────────────────────────────────────────────────────────
+const REST_DURATION = 90; // seconds
+let timerInterval = null;
+let timerSecondsLeft = 0;
+let timerTotalSeconds = 0;
+let timerNextSetIdx = -1;
+let timerDayIdx = -1;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playBeep(freq, duration, vol = 0.4) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playGoSound() {
+  // Three ascending tones — aggressive "go" signal
+  playBeep(440, 0.12, 0.5);
+  setTimeout(() => playBeep(550, 0.12, 0.5), 140);
+  setTimeout(() => playBeep(660, 0.35, 0.6), 280);
+}
+
+function playTickSound() {
+  playBeep(800, 0.05, 0.15);
+}
+
+function startRestTimer(dayIdx, completedSetIdx, nextSetIdx, day) {
+  timerDayIdx = dayIdx;
+  timerNextSetIdx = nextSetIdx;
+  timerSecondsLeft = REST_DURATION;
+  timerTotalSeconds = REST_DURATION;
+
+  const circumference = 2 * Math.PI * 88; // 553
+  const ring = document.getElementById('timer-ring');
+  ring.style.strokeDasharray = circumference;
+  ring.style.strokeDashoffset = 0;
+  ring.classList.remove('urgent');
+
+  document.getElementById('timer-set-info').textContent = `Set ${completedSetIdx + 1} complete`;
+  if (nextSetIdx < day.sets.length) {
+    document.getElementById('timer-next-info').textContent = `Next: Set ${nextSetIdx + 1} — ${day.sets[nextSetIdx]} reps`;
+  } else {
+    document.getElementById('timer-next-info').textContent = 'Final set complete!';
+  }
+  document.getElementById('timer-seconds').textContent = REST_DURATION;
+  document.getElementById('timer-overlay').classList.add('show');
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timerSecondsLeft--;
+    document.getElementById('timer-seconds').textContent = timerSecondsLeft;
+
+    const progress = timerSecondsLeft / timerTotalSeconds;
+    const offset = circumference * (1 - progress);
+    ring.style.strokeDashoffset = offset;
+
+    if (timerSecondsLeft <= 10) {
+      ring.classList.add('urgent');
+      playTickSound();
+    }
+
+    if (timerSecondsLeft <= 0) {
+      clearInterval(timerInterval);
+      timerFinished(dayIdx, nextSetIdx, day);
+    }
+  }, 1000);
+}
+
+function timerFinished(dayIdx, nextSetIdx, day) {
+  document.getElementById('timer-overlay').classList.remove('show');
+  playGoSound();
+  const nextReps = nextSetIdx < day.sets.length ? day.sets[nextSetIdx] : null;
+  if (nextReps !== null) {
+    document.getElementById('go-alert-sub').textContent = `Set ${nextSetIdx + 1} — ${nextReps} push-ups`;
+    document.getElementById('go-alert').classList.add('show');
+  }
+}
+
+function skipTimer() {
+  clearInterval(timerInterval);
+  const day = PROGRAM[timerDayIdx];
+  document.getElementById('timer-overlay').classList.remove('show');
+  playGoSound();
+  const nextReps = timerNextSetIdx < day.sets.length ? day.sets[timerNextSetIdx] : null;
+  if (nextReps !== null) {
+    document.getElementById('go-alert-sub').textContent = `Set ${timerNextSetIdx + 1} — ${nextReps} push-ups`;
+    document.getElementById('go-alert').classList.add('show');
+  }
+}
+
+function dismissGoAlert() {
+  document.getElementById('go-alert').classList.remove('show');
+}
+
+// ─── SET TOGGLE ────────────────────────────────────────────────────────────────
+function toggleSet(dayIdx, setIdx) {
+  if (isDayCompleted(dayIdx) && dayIdx < STATE.currentDay) return;
+  if (!STATE.completedSets[dayIdx]) STATE.completedSets[dayIdx] = [];
+  const arr = STATE.completedSets[dayIdx];
+  const pos = arr.indexOf(setIdx);
+
+  const day = PROGRAM[dayIdx];
+
+  // Unchecking a set — just remove it
+  if (pos > -1) {
+    arr.splice(pos, 1);
+    saveState();
+    renderToday();
+    renderWeekGrid();
+    return;
+  }
+
+  // Checking a set off
+  arr.push(setIdx);
+
+  if (arr.length === day.sets.length) {
+    // All sets done — day complete
+    STATE.completedDays[dayIdx] = true;
+    saveState();
+    renderAll();
+    setTimeout(() => showCompletion(dayIdx), 400);
+  } else {
+    // Start rest timer for next set
+    saveState();
+    renderToday();
+    renderWeekGrid();
+    const nextSetIdx = setIdx + 1;
+    setTimeout(() => startRestTimer(dayIdx, setIdx, nextSetIdx, day), 300);
+  }
+}
+
+function showCompletion(dayIdx) {
+  const day = PROGRAM[dayIdx];
+  const total = day.sets.reduce((a,b)=>a+b,0);
+  document.getElementById('completion-msg').textContent =
+    `${total} reps banked. Week ${day.week} grind. Keep building.`;
+  document.getElementById('completion-overlay').classList.add('show');
+}
+
+function closeOverlay() {
+  document.getElementById('completion-overlay').classList.remove('show');
+  advanceDay();
+}
+
+function advanceDay() {
+  if (STATE.currentDay < TOTAL_DAYS - 1) {
+    STATE.currentDay++;
+    viewWeek = Math.floor(STATE.currentDay / 7);
+    saveState();
+    renderAll();
+  }
+}
+
+// ─── PROGRAM PAGE ──────────────────────────────────────────────────────────────
+function renderProgram() {
+  const weeks = {};
+  PROGRAM.forEach((d, i) => {
+    if (!weeks[d.week]) weeks[d.week] = [];
+    weeks[d.week].push({ ...d, idx: i });
+  });
+
+  let html = '';
+  Object.keys(weeks).forEach(w => {
+    const wDays = weeks[w].filter(d => d.type === 'train');
+    html += `<div class="week-block">
+      <div class="week-title">Week <span>${w}</span></div>`;
+    weeks[w].forEach(d => {
+      if (d.type === 'rest') return;
+      const isToday = d.idx === STATE.currentDay;
+      const isDone = isDayCompleted(d.idx);
+      const isFuture = d.idx > STATE.currentDay;
+      let cls = 'day-row';
+      if (isToday) cls += ' is-today';
+      else if (isDone) cls += ' is-done';
+      const total = d.sets.reduce((a,b)=>a+b,0);
+      const pills = d.sets.map((r, i) => {
+        const last = i === d.sets.length - 1;
+        return `<span class="rep-badge${last ? ' accent' : ''}">${r}</span>`;
+      }).join('');
+      const clickable = !isFuture ? `onclick="jumpToDay(${d.idx}); showPage('home')"` : '';
+      html += `
+        <div class="${cls}" ${clickable}>
+          <div class="day-num"><span>Session ${d.idx + 1}</span><strong>Day ${d.idx + 1}</strong></div>
+          <div class="day-sets">${pills}</div>
+          <div class="day-total"><span>${d.sets.length} sets</span><strong>${total} reps</strong></div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  });
+  document.getElementById('full-program').innerHTML = html;
+}
+
+// ─── PROGRESS PAGE ─────────────────────────────────────────────────────────────
+function renderProgress() {
+  const streak = getStreak();
+  const completed = getCompletedTrainDays();
+  document.getElementById('streak-display').innerHTML = `
+    <div style="font-size:2rem">🔥</div>
+    <div class="streak-num">${streak}</div>
+    <div class="streak-label"><strong>Training Streak</strong>${streak === 1 ? '1 session in a row' : `${streak} sessions in a row`}</div>
+    <div style="flex:1"></div>
+    <div style="text-align:right">
+      <div class="streak-label"><strong>${completed} sessions</strong>completed total</div>
+    </div>
+  `;
+
+  const achievements = [
+    { icon: '💪', name: 'First Blood', desc: 'Complete your first session', unlock: completed >= 1 },
+    { icon: '🔥', name: 'On Fire', desc: '3 sessions in a row', unlock: streak >= 3 },
+    { icon: '⚡', name: 'Shocking', desc: 'Complete 10 sessions', unlock: completed >= 10 },
+    { icon: '🗿', name: 'Relentless', desc: 'Complete 20 sessions', unlock: completed >= 20 },
+    { icon: '🏔️', name: 'Halfway', desc: 'Hit the halfway mark', unlock: STATE.currentDay >= Math.floor(TOTAL_DAYS / 2) },
+    { icon: '💀', name: 'Iron Will', desc: 'Complete all 33 sessions', unlock: completed >= 33 },
+    { icon: '🎯', name: 'Century', desc: 'Do 100 reps in one session', unlock: Object.keys(STATE.completedDays).some(d => PROGRAM[d]?.sets?.reduce((a,b)=>a+b,0) >= 100) },
+    { icon: '🏆', name: 'IRON 100', desc: 'Finish the full program', unlock: STATE.currentDay >= TOTAL_DAYS - 1 && completed >= 33 },
+  ];
+
+  document.getElementById('achievements-grid').innerHTML = achievements.map(a => `
+    <div class="achievement${a.unlock ? ' unlocked' : ''}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${a.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ─── PAGES ─────────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const tabs = { home: 0, program: 1, progress: 2, settings: 3 };
+  document.querySelectorAll('.nav-tab')[tabs[name]].classList.add('active');
+  if (name === 'program') renderProgram();
+  if (name === 'progress') renderProgress();
+}
+
+function resetProgress() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  STATE = { currentDay: 0, completedSets: {}, completedDays: {} };
+  viewWeek = 0;
+  saveState();
+  renderAll();
+  showPage('home');
+}
+
+function renderAll() {
+  renderStats();
+  renderWeekGrid();
+  renderToday();
+}
+
+renderAll();
+</script>
+</body>
+</html>
